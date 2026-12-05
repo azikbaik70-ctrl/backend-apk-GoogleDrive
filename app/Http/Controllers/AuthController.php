@@ -13,11 +13,14 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'email' => 'required|email',
+            'email' => 'required',
             'password' => 'required',
+            
         ]);
 
-        $user = User::where('email', $request->email)->first();
+        $user = User::where('email', $request->email)
+        ->orWhere('name', $request->email)
+        ->first();
 
         if(!$user) {
             return response()->json([
@@ -46,15 +49,11 @@ class AuthController extends Controller
             'password' => [
                 'required',
                 'string',
-                Password::min(8)
-                ->mixedCase()
-                ->numbers(),
+                'min:8',
+                'regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).+$/',
             ],
         ], [
-            'password.required' => 'Password wajib diisi.',
-            'password.min' => 'Password minimal harus 8 karakter.',
-            'password.mixed' => 'Passowrd tidak aman, silahkan tambah huruf kapital dan huruf kecil.',
-            'password.numbers' => 'Password tidak aman , silahkan tambah huruf kapital dan angka.',
+             'password.regex' => 'Password tidak aman, silakan tambahkan huruf kapital dan angka.',
         ]);
         if ($validator->fails()) {
             return response()->json([
