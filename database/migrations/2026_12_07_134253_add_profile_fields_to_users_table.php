@@ -6,23 +6,15 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
-    {
-        Schema::table('users', function (Blueprint $table) {
-            //
-        });
-    }
-
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
-    {
-        Schema::table('users', function (Blueprint $table) {
-            //
-        });
-    }
+  public function up (): void
+  {
+    Schema::table('users', function (Blueprint $table) {
+        $table->string('avatar')->nullable()->after('email');
+        $table->string('bio')->nullable()->after('avatar');
+    });
+  }
+  public function down(): void
+  {
+    Schema::table('users', function (Blueprint $table) {})
+  }
 };
