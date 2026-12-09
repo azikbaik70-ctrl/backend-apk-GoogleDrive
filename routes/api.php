@@ -2,6 +2,16 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Api\ProfileController;
 
+
+
+Route::middleware('throttle:5,1')->group(function() {
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register',[AuthController::class, 'register']);
+});
+
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::post('/profile/update', [ProfileController::class, 'update']);
+});
