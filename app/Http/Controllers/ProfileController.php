@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use App\Services\GeminiModerationService;
 class ProfileController extends Controller
 {
     public function show(Request $request) 
@@ -55,5 +56,27 @@ class ProfileController extends Controller
                 'avatar_url' => $user->avatar ? asset('storage/' . $user->avatar) : null,
             ]
         ]);
+    }
+    public function security(Request $request, GeminiModerationService $moderation)
+    {
+        $user = $request->user();
+
+        $request->validate([
+            'name' => 'sometimes|required|string|max:255',
+            'bio' => 'nullable|string|max:255',
+            'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        ]);
+        $check = $moderation->isContentSafe(
+            $request->input('bio'),
+            $request->file('avatar')
+        );
+        if (!$check['is_safe']) {
+            return response()->json([
+                'status'=> 'error',
+                'message' => 'Konten ditolak: ' . ($check['reason']?? 'Mengandungg kata kasar atau gambar tidak pantas.'),
+
+            ],422);
+        }
+
     }
 }

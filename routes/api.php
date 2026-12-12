@@ -14,4 +14,5 @@ Route::post('/register',[AuthController::class, 'register']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::post('/profile/update', [ProfileController::class, 'update']);
+    Route::post()
 });
