@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\TaskAnalysisController;
 
 
 
@@ -14,5 +15,5 @@ Route::post('/register',[AuthController::class, 'register']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show']);
     Route::post('/profile/update', [ProfileController::class, 'update']);
-    Route::post()
 });
+Route::post('/analyze-task', [TaskAnalysisController::class, 'analyzeTask']);
