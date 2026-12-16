@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\PengumpulanController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Api\ProfileController;
@@ -17,3 +18,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/profile/update', [ProfileController::class, 'update']);
 });
 Route::post('/analyze-task', [TaskAnalysisController::class, 'analyzeTask']);
+
+
+Route::middleware('auth:sanctum')->group(function() {
+Route::post('/Pengumpulan', [PengumpulanController::class, 'store']);
+});

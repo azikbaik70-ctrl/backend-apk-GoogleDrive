@@ -9,7 +9,7 @@ class GeminiModerationService
 {
     public function isContentSafe(?string $bio, ?UploadedFile $avatar = null): array
     {
-       $api = env('GEMINI_API_KEY');
+       $api = env('GEMINI_API_KEY');    
         $url = "https://googleapis.com}";
 
        $parts = [];
