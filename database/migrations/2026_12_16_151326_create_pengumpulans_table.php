@@ -12,8 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('pengumpulans', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+        $table->id();
+        $table->unsignedBigInteger('tugas_id');
+        $table->unsignedBigInteger('user_id');
+        $table->string('file_path');
+        $table->string('nama_file_tampil');
+        $table->timestamps();
         });
     }
 

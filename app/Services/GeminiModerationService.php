@@ -7,12 +7,14 @@ use Illuminate\Support\Facades\Http;
 
 class GeminiModerationService
 {
-    public function isContentSafe(?string $bio, ?UploadedFile $avatar = null): array
+    public function isContentSafe(?string $name, ?string $bio, ?UploadedFile $avatar = null): array
     {
-       $api = env('GEMINI_API_KEY');    
-        $url = "https://googleapis.com}";
+       $api = config('servicses.gemini.api_key');    
+     
+       $url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent';
+       
 
-       $parts = [];
+            $parts = [];
 
         // Instruksi (Prompt) agar Gemini menjawab dalam format JSON yang pasti
         $prompt = "Periksa apakah teks bio atau gambar foto profil ini mengandung kata-kata kasar, umpatan, ujaran kebencian, atau konten tidak pantas untuk lingkungan sekolah. "
@@ -23,6 +25,7 @@ class GeminiModerationService
 
         // Jika user meng-upload foto profil baru, ikutkan gambarnya ke Gemini
           if ($avatar) {
+           
             $imageData = base64_encode(file_get_contents($avatar->getRealPath()));
              $parts[] = [
         'inline_data' => [
@@ -33,11 +36,13 @@ class GeminiModerationService
           
         }
 
-        $response = Http::post($url, [
-            'contents' => [
-                ['parts' => $parts]
-            ]
-        ]);
+          $response = Http::withHeaders([
+      'x-goog-api-key' => $api,
+       ])->post($url, [
+      'contents' => [
+          ['parts' => $parts],
+      ],
+    ]);
 
         if ($response->failed()) {
             // Jika API gagal dihubungi, Anda bisa memilih menolak atau meloloskan sementara

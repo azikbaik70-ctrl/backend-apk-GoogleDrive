@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Api;
+namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -22,61 +22,61 @@ class ProfileController extends Controller
             ]
         ]);
     }
-    public function update(Request $request)
-    {
-        $user = $request->user();;
 
-        $request->validate([
-            'nama' => 'sometimes|required|string|max:255',
-            'bio' => 'nullable|string|max:255',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-        ]);
-        if ($request->hasFile('avatar')) {
-            if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
-                Storage::disk('public')->delete($user->avatar);
-           }
-           $path = $request->file('avatar')->store('avatars'. 'public');
-           $user->avatar = $path;
-        }
-        if ($request->has('name')) {
-            $user->name = $request->name;
-        }
-        if ($request->has('bio')) {
-            $user->bio = $request->bio;
-        }
-        $user->save();
+   
+public function update(Request $request, GeminiModerationService $moderation)
+{
+    $user = $request->user();
 
+    $request->validate([
+        'name' => 'sometimes|required|string|max:255',
+        'bio' => 'nullable|string|max:255',
+        'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+    ]);
+
+    $check = $moderation->isContentSafe(
+        $request->input('bio'),
+        $request->input('name'),
+        $request->file('avatar')
+   
+    );
+
+    if (!$check['is_safe']) {
         return response()->json([
-            'status' => 'success',
-            'message' => 'Profile berhasil diperbaui',
-            'data' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'bio' => $user->bio,
-                'avatar_url' => $user->avatar ? asset('storage/' . $user->avatar) : null,
-            ]
-        ]);
+            'status' => 'error',
+            'message' => 'Konten ditolak: ' . ($check ['reason']?? 'Konten tidak pantas.'),
+        ], 422);
     }
-    public function security(Request $request, GeminiModerationService $moderation)
-    {
-        $user = $request->user();
 
-        $request->validate([
-            'name' => 'sometimes|required|string|max:255',
-            'bio' => 'nullable|string|max:255',
-            'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
-        ]);
-        $check = $moderation->isContentSafe(
-            $request->input('bio'),
-            $request->file('avatar')
-        );
-        if (!$check['is_safe']) {
-            return response()->json([
-                'status'=> 'error',
-                'message' => 'Konten ditolak: ' . ($check['reason']?? 'Mengandungg kata kasar atau gambar tidak pantas.'),
-
-            ],422);
+    if ($request->hasFile('avatar')) {
+        if ($user->avatar && Storage::disk('public')->exists($user->avatar)) {
+            Storage::disk('public')->delete($user->avatar);
         }
 
+        $user->avatar = $request->file('avatar')->store('avatars', 'public');
     }
+
+    if ($request->has('name')) {
+        $user->name = $request->name;
+    }
+
+    if ($request->has('bio')) {
+        $user->bio = $request->bio;
+    }
+
+    $user->save();
+
+    return response()->json([
+        'status' => 'success',
+        'message' => 'Profile berhasil diperbarui',
+        'data' => [
+            'id' => $user->id,
+            'name' => $user->name,
+            'bio' => $user->bio,
+            'avatar_url' => $user->avatar
+                ? asset('storage/' . $user->avatar)
+                : null,
+        ],
+    ]);
+}
 }

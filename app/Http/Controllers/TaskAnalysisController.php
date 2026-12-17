@@ -14,7 +14,7 @@ class TaskAnalysisController extends Controller
         ]);
 
         // Ambil API Key dari file .env Laravel
-        $apiKey = env('LOGIN_API_KEY');
+        $apiKey = config('services.gemini.api_key');
 
         // Panggil API Gemini secara internal dari Laravel
         $response = Http::post("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={$apiKey}", [
