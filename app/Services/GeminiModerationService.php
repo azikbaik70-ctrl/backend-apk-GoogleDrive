@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Http;
 
 class GeminiModerationService
 {
-    public function isContentSafe(?string $name, ?string $bio, ?UploadedFile $avatar = null): array
+    public function isContentSafe(?string $name, ?string $bio, ?string $absen, ?string $kelas, ?UploadedFile $avatar = null): array
     {
        $api = config('servicses.gemini.api_key');    
      

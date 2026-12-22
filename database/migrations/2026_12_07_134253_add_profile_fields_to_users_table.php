@@ -11,12 +11,14 @@ return new class extends Migration
     Schema::table('users', function (Blueprint $table) {
         $table->string('avatar')->nullable()->after('email');
         $table->string('bio')->nullable()->after('avatar');
+        $table->string('kelas')->nullable()->after('bio');
+        $table->string('absen')->nullable()->after('kelas');
     });
   }
   public function down(): void
   {
     Schema::table('users', function (Blueprint $table) {
-         $table->dropColumn(['avatar', 'bio']);
+         $table->dropColumn(['avatar', 'bio', 'kelas', 'absen']);
     });
   }
 };

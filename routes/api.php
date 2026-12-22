@@ -3,7 +3,7 @@
 use App\Http\Controllers\PengumpulanController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\Api\ProfileController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TaskAnalysisController;
 
 

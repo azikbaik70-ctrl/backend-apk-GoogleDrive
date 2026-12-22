@@ -15,8 +15,18 @@ class PengumpulanController extends Controller
         $request->validate([
             'tugas_id' => 'required|exists:tugas,id',
             'file_tugas' => 'required|file|mimes:jpg,jepg,png,pdf,doc,docx|max:5120',
+            'kelas' => 'required|string|max:10',
+            'absen' => 'required|integer|min:1|max:50',
+
         ]);
         $user = $request->user();
+
+        if (empty($user->kelas) || empty($user->absen)) {
+            $user->update([
+                'kelas' => strtoupper($request->kelas),
+                'absen' => $request->absen,
+                    ]);
+        }
         $tugas = Tugas::findOrFail($request->tugas_id);
         
         if ($request->hasFile('file_tugas')) {

@@ -18,6 +18,8 @@ class ProfileController extends Controller
                 'name' => $user->name,
                 'role' => $user->role,
                 'bio' => $user->bio,
+                 'absen' => $user->absen,
+                 'kelas' => $user->kelas,
                 'avatar_url' => $user->avatar ? asset('storage/' . $user->avatar) : null,
             ]
         ]);
@@ -32,11 +34,14 @@ public function update(Request $request, GeminiModerationService $moderation)
         'name' => 'sometimes|required|string|max:255',
         'bio' => 'nullable|string|max:255',
         'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+        'absen' => 'sometimes|required',
+        ''
     ]);
 
     $check = $moderation->isContentSafe(
         $request->input('bio'),
         $request->input('name'),
+        $request->input('absen'),
         $request->file('avatar')
    
     );
@@ -63,6 +68,12 @@ public function update(Request $request, GeminiModerationService $moderation)
     if ($request->has('bio')) {
         $user->bio = $request->bio;
     }
+    if ($request->has('kelas')) {
+        $user->kelas = $request->kelas;
+    }
+    if ($request->has('absen')) {
+        $user->absen = $request->kelas;
+    }
 
     $user->save();
 
@@ -73,6 +84,8 @@ public function update(Request $request, GeminiModerationService $moderation)
             'id' => $user->id,
             'name' => $user->name,
             'bio' => $user->bio,
+            'kelas' => $user->kelas,
+            'absen' => $user->absen,
             'avatar_url' => $user->avatar
                 ? asset('storage/' . $user->avatar)
                 : null,
