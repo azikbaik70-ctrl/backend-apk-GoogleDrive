@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Services\GeminiModerationService;
+
 class ProfileController extends Controller
 {
     public function show(Request $request) 
@@ -35,13 +37,14 @@ public function update(Request $request, GeminiModerationService $moderation)
         'bio' => 'nullable|string|max:255',
         'avatar' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
         'absen' => 'sometimes|required',
-        ''
+        'kelas' => 'sometimes|required',
     ]);
 
     $check = $moderation->isContentSafe(
         $request->input('bio'),
         $request->input('name'),
         $request->input('absen'),
+        $request->input('kelas'),
         $request->file('avatar')
    
     );
@@ -72,7 +75,7 @@ public function update(Request $request, GeminiModerationService $moderation)
         $user->kelas = $request->kelas;
     }
     if ($request->has('absen')) {
-        $user->absen = $request->kelas;
+        $user->absen = $request->absen;
     }
 
     $user->save();

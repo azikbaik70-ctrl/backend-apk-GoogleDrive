@@ -38,7 +38,8 @@ class AuthController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => 'Login berhasil!',
-            'user' => $user
+            'user' => $user,
+            'token' => $user->createToken('flutter')->plainTextToken,
         ], 200);
     }
     public function register(Request $request)
