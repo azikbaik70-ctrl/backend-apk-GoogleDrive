@@ -55,5 +55,6 @@ class GeminiModerationService
         
         return json_decode($cleanJson, true) ?? ['is_safe' => true, 'reason' => ''];
     }
+    
 }
 

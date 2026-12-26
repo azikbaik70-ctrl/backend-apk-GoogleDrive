@@ -41,8 +41,8 @@ public function update(Request $request, GeminiModerationService $moderation)
     ]);
 
     $check = $moderation->isContentSafe(
-        $request->input('bio'),
         $request->input('name'),
+        $request->input('bio'),
         $request->input('absen'),
         $request->input('kelas'),
         $request->file('avatar')
